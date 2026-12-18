@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SortWise — Rethinking Waste</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1f17;color:#eafff3}
+header{padding:28px 20px;background:linear-gradient(135deg,#14532d,#166534 55%,#0ea5a4)}h1{margin:0;font-size:42px}header p{opacity:.92;max-width:760px}
+main{max-width:980px;margin:auto;padding:20px}.card{background:#122b20;border:1px solid #24513b;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 10px 30px #0005}
+input,select,button{font-size:17px;padding:13px;border-radius:12px;border:1px solid #2f6b4c}input{width:min(620px,100%)}button{background:#22c55e;color:#052e16;font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.bin{padding:18px;border-radius:16px;color:#111}.blue{background:#7dd3fc}.green{background:#86efac}.brown{background:#d6a05a}.red{background:#fca5a5}
+#result{font-size:22px;line-height:1.5}.stat{font-size:34px;font-weight:900}.muted{opacity:.8}label{display:block;margin:8px 0}
+</style></head><body>
+<header><h1>♻️ SortWise</h1><p>Sort waste correctly in seconds — search an item, learn the right bin, log your impact, and build a campus recycling streak.</p></header>
+<main>
+<section class="card"><h2>What are you throwing away?</h2>
+<input id="q" placeholder="Try: plastic bottle, banana peel, battery, pizza box…" oninput="search()">
+<button onclick="search()">Sort it</button><div id="result">Start typing to get a sorting decision.</div></section>
+<section class="grid">
+<div class="bin blue"><h3>🔵 Recyclable</h3><p>Clean plastic bottles, cans, glass, paper, cardboard.</p></div>
+<div class="bin green"><h3>🟢 Compost / Food</h3><p>Food scraps, peels, coffee grounds, yard waste.</p></div>
+<div class="bin brown"><h3>🟤 Residual</h3><p>Contaminated packaging and non-recyclable waste.</p></div>
+<div class="bin red"><h3>🔴 Hazardous</h3><p>Batteries, chemicals, e-waste — special collection only.</p></div>
+</section>
+<section class="card"><h2>Log today's impact</h2>
+<label>Item <input id="item" placeholder="plastic bottle"></label>
+<label>Weight (grams) <input id="grams" type="number" value="30"></label>
+<button onclick="logItem()">Log sorted item</button>
+<div class="grid"><div><div class="stat" id="count">0</div><div class="muted">items sorted</div></div>
+<div><div class="stat" id="kg">0.00 kg</div><div class="muted">diverted from landfill</div></div>
+<div><div class="stat" id="co2">0.00 kg</div><div class="muted">estimated CO₂e avoided*</div></div></div>
+<p class="muted">*Illustrative estimate: 1.5 kg CO₂e per kg diverted. Data stays in your browser.</p><ul id="log"></ul></section>
+<section class="card"><h2>60-second sorting challenge</h2><p id="quiz">Can you sort 5 items correctly?</p>
+<button onclick="answer(true)">Recyclable</button> <button onclick="answer(false)">Not recyclable</button>
+<p id="score"></p></section>
+</main><script>
+const DB=[
+[["plastic bottle","bottle","can","glass","paper","cardboard","newspaper","metal"],"🔵 Recyclable","Empty, rinse lightly, keep dry. Caps on if local rules allow."],
+[["banana","apple core","food","peel","coffee","tea","vegetable","rice"],"🟢 Compost / Food waste","Remove plastic stickers and packaging first."],
+[["battery","phone","chemical","paint","medicine","light bulb","e-waste"],"🔴 Hazardous / special collection","Never put this in household bins. Take it to a hazardous-waste or e-waste point."],
+[["pizza box","tissue","diaper","chip bag","wrapper","styrofoam","foam"],"🟤 Residual waste","Grease, food contamination or mixed materials usually make this non-recyclable."],
+[["clothes","shirt","shoes","textile"],"🟢 Reuse / textile recycling","Donate wearable items; use textile collection for worn-out fabric."]];
+function search(){let q=document.getElementById('q').value.toLowerCase().trim();let r=document.getElementById('result');
+if(!q){r.textContent='Start typing to get a sorting decision.';return}
+for(let [keys,bin,tip] of DB){if(keys.some(k=>q.includes(k))){r.innerHTML='<b>'+bin+'</b><br>'+tip;return}}
+r.innerHTML='<b>🟤 When unsure: residual waste</b><br>One wrong item can contaminate a whole recycling batch. Check local rules before recycling.'}
+let items=JSON.parse(localStorage.sortwise||'[]');
+function render(){let g=items.reduce((s,x)=>s+x.g,0);count.textContent=items.length;kg.textContent=(g/1000).toFixed(2)+' kg';co2.textContent=(g/1000*1.5).toFixed(2)+' kg';
+log.innerHTML=items.slice(-6).reverse().map(x=>'<li>'+x.name+' — '+x.g+' g</li>').join('')}
+function logItem(){let name=item.value.trim()||'item',g=Math.max(1,+grams.value||30);items.push({name,g});localStorage.sortwise=JSON.stringify(items);render()}
+const Q=[["Clean aluminium can",true],["Greasy pizza box",false],["Glass jar, rinsed",true],["Used tissue",false],["Dry cardboard box",true]];
+let qi=0,qs=0;function showQ(){quiz.textContent=qi<Q.length?('Item '+(qi+1)+'/5: '+Q[qi][0]):'Challenge complete!';score.textContent='Score: '+qs+' / '+Q.length}
+function answer(a){if(qi>=Q.length)return;if(a===Q[qi][1])qs++;qi++;showQ()}render();showQ();
+</script></body></html>
